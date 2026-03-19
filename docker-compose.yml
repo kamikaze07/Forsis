@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  app:
+    build: ./docker/php
+    container_name: forsis_app
+    volumes:
+      - .:/var/www
+    depends_on:
+      - db
+
+  web:
+    image: nginx:latest
+    container_name: forsis_web
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www
+      - ./docker/nginx:/etc/nginx/conf.d
+    depends_on:
+      - app
+
+  db:
+    image: mariadb:10.6
+    container_name: forsis_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: forsis
+    ports:
+      - "3307:3306"
